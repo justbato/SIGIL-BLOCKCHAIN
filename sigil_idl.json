@@ -1,0 +1,162 @@
+{
+  "version": "0.1.0",
+  "name": "sigil",
+  "instructions": [
+    {
+      "name": "registerInstitution",
+      "accounts": [
+        { "name": "institutionRecord", "isMut": true,  "isSigner": false },
+        { "name": "authority",         "isMut": true,  "isSigner": true  },
+        { "name": "systemProgram",     "isMut": false, "isSigner": false }
+      ],
+      "args": [
+        { "name": "institutionId",  "type": "string" },
+        { "name": "name",           "type": "string" },
+        { "name": "backupWallet",   "type": "publicKey" }
+      ]
+    },
+    {
+      "name": "anchorResultHash",
+      "accounts": [
+        { "name": "anchor",            "isMut": true,  "isSigner": false },
+        { "name": "institutionRecord", "isMut": true,  "isSigner": false },
+        { "name": "authority",         "isMut": true,  "isSigner": true  },
+        { "name": "systemProgram",     "isMut": false, "isSigner": false }
+      ],
+      "args": [
+        { "name": "resultHash",          "type": { "array": ["u8", 32] } },
+        { "name": "institutionId",       "type": "string" },
+        { "name": "courseId",            "type": "string" },
+        { "name": "verificationString",  "type": "string" }
+      ]
+    },
+    {
+      "name": "verifyResultHash",
+      "accounts": [
+        { "name": "anchor", "isMut": false, "isSigner": false }
+      ],
+      "args": [
+        { "name": "expectedHash", "type": { "array": ["u8", 32] } }
+      ]
+    },
+    {
+      "name": "transferAuthority",
+      "accounts": [
+        { "name": "institutionRecord", "isMut": true, "isSigner": false },
+        { "name": "authority",         "isMut": false, "isSigner": true }
+      ],
+      "args": [
+        { "name": "newAuthority", "type": "publicKey" }
+      ]
+    },
+    {
+      "name": "updateBackupWallet",
+      "accounts": [
+        { "name": "institutionRecord", "isMut": true,  "isSigner": false },
+        { "name": "authority",         "isMut": false, "isSigner": true  }
+      ],
+      "args": [
+        { "name": "newBackupWallet", "type": "publicKey" }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "InstitutionRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "authority",     "type": "publicKey" },
+          { "name": "backupWallet",  "type": "publicKey" },
+          { "name": "institutionId", "type": "string" },
+          { "name": "name",          "type": "string" },
+          { "name": "anchorCount",   "type": "u64" },
+          { "name": "registeredAt",  "type": "i64" },
+          { "name": "bump",          "type": "u8" }
+        ]
+      }
+    },
+    {
+      "name": "ResultAnchorAccount",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "authority",          "type": "publicKey" },
+          { "name": "resultHash",         "type": { "array": ["u8", 32] } },
+          { "name": "institutionId",      "type": "string" },
+          { "name": "courseId",           "type": "string" },
+          { "name": "verificationString", "type": "string" },
+          { "name": "timestamp",          "type": "i64" },
+          { "name": "slot",               "type": "u64" },
+          { "name": "isCorrection",       "type": "bool" },
+          { "name": "anchorCount",        "type": "u8" },
+          { "name": "bump",               "type": "u8" }
+        ]
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "InstitutionRegistered",
+      "fields": [
+        { "name": "institutionId", "type": "string",    "index": false },
+        { "name": "authority",     "type": "publicKey", "index": false },
+        { "name": "registeredAt",  "type": "i64",       "index": false }
+      ]
+    },
+    {
+      "name": "ResultAnchored",
+      "fields": [
+        { "name": "institutionId",      "type": "string",              "index": false },
+        { "name": "courseId",           "type": "string",              "index": false },
+        { "name": "resultHash",         "type": { "array": ["u8", 32] }, "index": false },
+        { "name": "verificationString", "type": "string",              "index": false },
+        { "name": "timestamp",          "type": "i64",                 "index": false },
+        { "name": "slot",               "type": "u64",                 "index": false },
+        { "name": "authority",          "type": "publicKey",           "index": false },
+        { "name": "isCorrection",       "type": "bool",                "index": false },
+        { "name": "anchorCount",        "type": "u8",                  "index": false }
+      ]
+    },
+    {
+      "name": "VerificationResult",
+      "fields": [
+        { "name": "institutionId", "type": "string",              "index": false },
+        { "name": "courseId",      "type": "string",              "index": false },
+        { "name": "providedHash",  "type": { "array": ["u8", 32] }, "index": false },
+        { "name": "storedHash",    "type": { "array": ["u8", 32] }, "index": false },
+        { "name": "matches",       "type": "bool",                "index": false },
+        { "name": "timestamp",     "type": "i64",                 "index": false },
+        { "name": "verifiedAt",    "type": "i64",                 "index": false }
+      ]
+    },
+    {
+      "name": "AuthorityTransferred",
+      "fields": [
+        { "name": "institutionId",  "type": "string",    "index": false },
+        { "name": "oldAuthority",   "type": "publicKey", "index": false },
+        { "name": "newAuthority",   "type": "publicKey", "index": false },
+        { "name": "transferredAt",  "type": "i64",       "index": false }
+      ]
+    },
+    {
+      "name": "BackupWalletUpdated",
+      "fields": [
+        { "name": "institutionId",    "type": "string",    "index": false },
+        { "name": "newBackupWallet",  "type": "publicKey", "index": false },
+        { "name": "updatedAt",        "type": "i64",       "index": false }
+      ]
+    }
+  ],
+  "errors": [
+    { "code": 6000, "name": "StringTooLong",    "msg": "Provided string exceeds maximum allowed length" },
+    { "code": 6001, "name": "EmptyString",      "msg": "String cannot be empty" },
+    { "code": 6002, "name": "InvalidHash",      "msg": "Result hash cannot be all zeros" },
+    { "code": 6003, "name": "HashMismatch",     "msg": "Hash does not match stored value — document may have been tampered with" },
+    { "code": 6004, "name": "Unauthorized",     "msg": "Caller is not authorized to perform this action" },
+    { "code": 6005, "name": "AlreadyRegistered","msg": "Institution is already registered with this ID" }
+  ],
+  "metadata": {
+    "address": "Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS"
+  }
+}
